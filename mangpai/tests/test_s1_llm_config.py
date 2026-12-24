@@ -3,7 +3,7 @@
 红线验证：未设任何 MANGPAI_LLM_* 新变量时，请求与旧版 DeepSeek 路径逐字节一致；
 新配置项（BASE_URL/API_KEY/MODEL/THINKING/REASONING_EFFORT/TIMEOUT/RETRIES/
 ENV_FILE/MAX_TOKENS/CONTEXT）各自生效；未知 provider 成本显式 None（未计价）；MANGPAI_USE_LLM
-通用别名。全部 mock（urllib.request.urlopen 拦截 + tmp env 文件），不调真实 API。
+通用开关。全部 mock（urllib.request.urlopen 拦截 + tmp env 文件），不调真实 API。
 """
 import json
 import os
@@ -17,14 +17,13 @@ import pytest
 import mangpai.subjective.llm_backend as lb
 from mangpai.subjective.llm_backend import LLMBackendError, call_deepseek
 from mangpai.subjective.llm_channel import format_reading
-from mangpai.feishu import service as feishu_service
 
 _LLM_VARS = ('MANGPAI_LLM_BASE_URL', 'MANGPAI_LLM_API_KEY', 'MANGPAI_LLM_MODEL',
              'MANGPAI_LLM_THINKING', 'MANGPAI_LLM_REASONING_EFFORT',
              'MANGPAI_LLM_TIMEOUT', 'MANGPAI_LLM_RETRIES', 'MANGPAI_LLM_ENV_FILE',
              'MANGPAI_LLM_MAX_TOKENS', 'MANGPAI_LLM_CONTEXT',
              'DEEPSEEK_API_KEY', 'DEEPSEEK_MODEL',
-             'MANGPAI_USE_LLM', 'FEISHU_USE_LLM')
+             'MANGPAI_USE_LLM')
 
 
 class _FakeResp:
@@ -246,17 +245,17 @@ def test_format_reading_unpriced_label():
     assert 'cost≈¥0.0123' in out
 
 
-# ---------------------------------------------------------------- 通用开关别名
+# ---------------------------------------------------------------- 通用开关
 
-def test_use_llm_alias(clean_env):
-    """MANGPAI_USE_LLM 通用别名优先；FEISHU_USE_LLM 保兼容，缺省关闭。"""
-    assert feishu_service.use_llm_default() is False
-    clean_env.setenv('FEISHU_USE_LLM', '0')
-    assert feishu_service.use_llm_default() is False
+def test_use_llm_switch(clean_env):
+    """旧别名不生效；MANGPAI_USE_LLM 缺省关闭，显式开启和关闭仍生效。"""
+    assert lb.llm_enabled() is False
+    clean_env.setenv('FEISHU_USE_LLM', '1')
+    assert lb.llm_enabled() is False
     clean_env.setenv('MANGPAI_USE_LLM', '1')
-    assert feishu_service.use_llm_default() is True  # 新名优先
+    assert lb.llm_enabled() is True
     clean_env.setenv('MANGPAI_USE_LLM', '0')
-    assert feishu_service.use_llm_default() is False
+    assert lb.llm_enabled() is False
 
 
 def test_global_switch_off_blocks_backend(clean_env):

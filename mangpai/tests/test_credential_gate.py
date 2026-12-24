@@ -178,7 +178,7 @@ class TestStagedMode:
 
 class TestExtendedPatterns:
     @pytest.mark.parametrize('line', [
-        f'FEISHU_APP_SECRET={FAKE_ARK[4:]}',
+        f'EXAMPLE_APP_SECRET={FAKE_ARK[4:]}',
         f'OPENAI_API_KEY=sk-proj-{FAKE_ARK[4:]}',
         f'ANTHROPIC_API_KEY=sk-ant-api03-{FAKE_ARK[4:]}',
         f'GITHUB_TOKEN=ghs_{FAKE_ARK[4:]}',
@@ -241,6 +241,22 @@ class TestRobustInputs:
         r = subprocess.run([sys.executable, str(SCRIPT), '--all'], cwd=repo / 'sub',
                            capture_output=True, text=True, encoding='utf-8', errors='replace')
         assert r.returncode == 1 and 'P1=1' in r.stdout
+
+    def test_all_files_skips_deleted_and_directories(self, gate, tmp_path, monkeypatch):
+        monkeypatch.setattr(gate, '_repo_root', lambda: str(tmp_path))
+        (tmp_path / 'ok.txt').write_text('ok\n', encoding='utf-8')
+        (tmp_path / 'nested').mkdir()
+        outputs = [b'gone.txt\0nested\0', b'ok.txt\0']
+
+        class Result:
+            returncode = 0
+            stderr = b''
+
+            def __init__(self, stdout):
+                self.stdout = stdout
+
+        monkeypatch.setattr(gate.subprocess, 'run', lambda *args, **kwargs: Result(outputs.pop(0)))
+        assert gate._all_files() == [os.path.join(str(tmp_path), 'ok.txt')]
 
     @pytest.mark.parametrize('kind', ['nodiff', 'external', 'u2028'])
     def test_staged_bypasses_closed(self, tmp_path, kind):

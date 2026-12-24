@@ -13,8 +13,6 @@ def _isolated_test_environment(monkeypatch):
     for name in tuple(os.environ):
         if name.startswith(('MANGPAI_LLM_', 'DEEPSEEK_', 'ANTHROPIC_')):
             monkeypatch.delenv(name, raising=False)
-    for name in ('FEISHU_USE_LLM', 'FEISHU_VERIFICATION_TOKEN'):
-        monkeypatch.delenv(name, raising=False)
     original_env_files = llm_backend._env_files
     original_project_env = llm_backend._PROJECT_ENV_FILE
 

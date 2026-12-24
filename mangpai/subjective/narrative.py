@@ -14,7 +14,7 @@ OpenAI 兼容服务）。本模块的 `render_hao_narrative` 为旧散文通道�
 `ANTHROPIC_BASE_URL` 覆盖），且须显式开启 `MANGPAI_USE_LLM` 才能使用；
 未开启时降级返回 prompt 文本，
 可手工喂任意 LLM。`summarize_engine_result` / `_bazi_line` /
-`validate_narrative_numbers` 等工具函数仍被 llm_channel/feishu 复用，非遗留。
+`validate_narrative_numbers` 等工具函数仍被 llm_channel 复用，非遗留。
 
 依赖（均软依赖，缺失则降级返回组装好的 prompt 文本，不抛错）：
   - mangpai.subjective.prompts.hao_style_fewshot（FEWSHOT_EXAMPLES / HAO_STYLE_SYSTEM_PROMPT）

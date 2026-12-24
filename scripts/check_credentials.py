@@ -289,8 +289,9 @@ def _all_files():
         if proc.returncode != 0:
             raise RuntimeError("git ls-files 失败: " + proc.stderr.decode("utf-8", "replace").strip())
         lists.append(proc.stdout)
-    return [os.path.join(root, raw.decode("utf-8", "surrogateescape"))
-            for output in lists for raw in output.split(b"\0") if raw]
+    paths = [os.path.join(root, raw.decode("utf-8", "surrogateescape"))
+             for output in lists for raw in output.split(b"\0") if raw]
+    return [path for path in paths if os.path.isfile(path)]
 
 
 def main(argv=None) -> int:

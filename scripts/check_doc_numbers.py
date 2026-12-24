@@ -6,7 +6,7 @@ KB 验证口径行 / KB §8 工具表 pytest 行，同一声明位多条匹配�
 「旧记 X 均作废」历史口径，全量扫会误报。
 
 实测来源（脚本内自算，不信任声明）：
-- pytest：`python3 -m pytest --collect-only -q`（~0.5s，不真跑全量）；
+- pytest：`python3 -m pytest --collect-only -q mangpai/tests`（不真跑全量）；
   xfail 数 = 收集后逐项遍历 `iter_markers()`（含参数化标记）；passed = collected - xfail。
 - 模块数：foundation（仓库根，递归）/ mangpai/objective（递归）/
   mangpai/subjective（只算顶层，prompts/ 子目录不计入，README 既有口径）。
@@ -137,7 +137,7 @@ def _pytest_interpreter():
 
 def _collect_count(interp, root, extra=()):
     """→ (选中数, 总数)。pytest --collect-only 的摘要为 N tests collected。"""
-    r = subprocess.run([interp, "-m", "pytest", "--collect-only", "-q", *extra],
+    r = subprocess.run([interp, "-m", "pytest", "--collect-only", "-q", "mangpai/tests", *extra],
                        capture_output=True, text=True, cwd=str(root), timeout=300)
     out = r.stdout + r.stderr
     matches = _RE_COLLECTED.findall(out)
@@ -154,7 +154,7 @@ def _collect_xfail_count(interp, root):
         "    def pytest_collection_modifyitems(self, items):\n"
         "        count = sum(any(m.name == 'xfail' for m in item.iter_markers()) for item in items)\n"
         "        print(f'MANGPAI_XFAIL_COUNT={count}')\n"
-        "raise SystemExit(pytest.main(['--collect-only', '-q'], plugins=[Counter()]))"
+        "raise SystemExit(pytest.main(['--collect-only', '-q', 'mangpai/tests'], plugins=[Counter()]))"
     )
     r = subprocess.run([interp, "-c", program], capture_output=True, text=True,
                        cwd=str(root), timeout=300)

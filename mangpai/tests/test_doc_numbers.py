@@ -149,7 +149,9 @@ def test_parse_kb_line_authoritative_vs_stale(mod):
 
 
 def test_collect_xfail_includes_parametrized_marks(mod, tmp_path):
-    (tmp_path / "test_xfail_count.py").write_text(
+    test_dir = tmp_path / "mangpai" / "tests"
+    test_dir.mkdir(parents=True)
+    (test_dir / "test_xfail_count.py").write_text(
         "import pytest\n"
         "@pytest.mark.xfail\n"
         "def test_function(): pass\n"
@@ -157,6 +159,23 @@ def test_collect_xfail_includes_parametrized_marks(mod, tmp_path):
         "def test_parameter(x): pass\n", encoding="utf-8")
     assert mod._collect_count(sys.executable, tmp_path) == (3, 3)
     assert mod._collect_xfail_count(sys.executable, tmp_path) == 2
+
+
+def test_collection_is_scoped_to_main_suite(mod, monkeypatch):
+    commands = []
+
+    def fake_run(command, **kwargs):
+        commands.append(command)
+        output = "MANGPAI_XFAIL_COUNT=0\n" if command[1] == "-c" else "1 test collected\n"
+        return subprocess.CompletedProcess(command, 0, stdout=output, stderr="")
+
+    monkeypatch.setattr(mod.subprocess, "run", fake_run)
+    assert mod._collect_count(sys.executable, REPO_ROOT) == (1, 1)
+    assert mod._collect_xfail_count(sys.executable, REPO_ROOT) == 0
+    assert commands[0] == [
+        sys.executable, "-m", "pytest", "--collect-only", "-q", "mangpai/tests"]
+    assert commands[1][:2] == [sys.executable, "-c"]
+    assert "pytest.main(['--collect-only', '-q', 'mangpai/tests']" in commands[1][2]
 
 
 def test_parse_missing_returns_none(mod):

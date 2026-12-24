@@ -1,20 +1,14 @@
 # -*- coding: utf-8 -*-
 """批次15：外部服务可靠性，全部使用本地 HTTP 或 mock。"""
 import http.client
-import io
 import json
 import logging
-import signal
-import threading
-import time
 import urllib.error
 import urllib.request
 
 import pytest
 
-from mangpai.feishu import bot
-from mangpai.feishu.client import FeishuClient
-from mangpai.feishu import service
+from mangpai.engine import MangpaiEngine
 from mangpai.subjective import llm_backend as lb
 from mangpai.subjective import llm_channel as lc
 from mangpai.subjective import narrative
@@ -41,14 +35,7 @@ def _clean_external_env(monkeypatch, tmp_path):
         monkeypatch.delenv(name, raising=False)
     monkeypatch.setenv('MANGPAI_USE_LLM', '1')
     monkeypatch.setenv('MANGPAI_LLM_API_KEY', 'sk-file')
-    monkeypatch.setenv('FEISHU_VERIFICATION_TOKEN', 'want')
     monkeypatch.setattr(lb, '_PROJECT_ENV_FILE', tmp_path / 'missing.env')
-    monkeypatch.setattr(bot, '_stopping', threading.Event(), raising=False)
-    monkeypatch.setattr(bot, '_log_events', {}, raising=False)
-    monkeypatch.setattr(bot, '_jobs', {}, raising=False)
-    bot._seen_mids.clear()
-    bot._rate_events.clear()
-    bot._llm_calls.clear()
 
 
 def _llm_response(raw):
@@ -61,24 +48,24 @@ def _reading(conclusion='平稳', basis=None):
             for d in lc.DIMENSIONS}
 
 
-def _event(token='wrong'):
-    return {'header': {'token': token, 'event_id': 'evt-reliability',
-                       'create_time': str(int(time.time() * 1000))},
-            'event': {'sender': {'sender_type': 'user', 'sender_id': {'open_id': 'u1'}},
-                      'message': {'message_id': 'om_reliability', 'message_type': 'text',
-                                  'chat_type': 'p2p', 'content': '{"text":"/help"}'}}}
+def test_suite_blocks_external_http():
+    with pytest.raises(AssertionError, match='测试禁止非本机网络请求'):
+        urllib.request.urlopen('https://example.invalid', timeout=0.01)
 
 
-def _post(server, body):
-    conn = http.client.HTTPConnection('127.0.0.1', server.server_port, timeout=2)
-    try:
-        conn.request('POST', '/feishu/callback', json.dumps(body).encode(),
-                     {'Content-Type': 'application/json'})
-        resp = conn.getresponse()
-        resp.read()
-        return resp.status
-    finally:
-        conn.close()
+def test_safe_compute_warning_is_sanitized(caplog):
+    def boom():
+        raise RuntimeError('sensitive-local-marker')
+
+    engine = MangpaiEngine({'bazi': {
+        'year': '甲子', 'month': '乙丑', 'day': '丙寅', 'hour': '丁卯'},
+        'input': {'gender': '男'}})
+    with caplog.at_level(logging.WARNING, logger='mangpai.engine'):
+        assert engine._safe_compute('hunyin', boom) is None
+    assert 'RuntimeError' in caplog.text
+    assert '.py:' in caplog.text
+    assert 'sensitive-local-marker' not in caplog.text
+    assert 'Traceback' not in caplog.text
 
 
 def test_env_utf8_bom_key_is_read(tmp_path, monkeypatch):
@@ -217,14 +204,6 @@ def test_response_format_prefix_still_rejects_trailing_junk(monkeypatch):
     assert out.startswith('[LLM 输出非合法 JSON')
 
 
-def test_service_preserves_engine_on_unexpected_llm_error(monkeypatch):
-    monkeypatch.setattr(service, 'engine_result_pillars', lambda *args: {})
-    monkeypatch.setattr(service, 'format_report', lambda *args, **kw: 'ENGINE-REPORT')
-    monkeypatch.setattr(service, 'render_structured_reading',
-                        lambda *a, **kw: (_ for _ in ()).throw(AttributeError('mock schema')))
-    out = service.paipan({'kind': 'pillars', 'pillars': ['甲子', '乙丑', '丙寅', '丁卯'],
-                          'gender': '男'}, use_llm=True)
-    assert 'ENGINE-REPORT' in out and 'LLM 通道暂不可用' in out
 
 
 @pytest.mark.parametrize('text', [
@@ -251,12 +230,25 @@ def test_legacy_channel_type_error_degrades(monkeypatch):
     assert out.startswith('[LLM 不可用')
 
 
-def test_larkmd_disables_llm_links_mentions_and_details():
+def test_display_sanitize_disables_llm_links_mentions_and_details():
     payload = '[点击](https://evil.example/pay) <at id=all></at>'
     data = _reading(payload, [payload])
     validation = {'ok': False, 'violations': [{'layer': 'L1', 'detail': payload}]}
     out = lc.format_reading(data, validation, None)
     assert '](https://' not in out and '<at' not in out and '</at>' not in out
+
+
+def test_render_structured_reading_default_shows_telemetry(monkeypatch):
+    data = _reading()
+    response = _llm_response(json.dumps(data))
+    response.update({
+        'usage': {'prompt_tokens': 10, 'completion_tokens': 5},
+        'cost_cny': 0.01,
+        'model': 'ft:private-model',
+    })
+    monkeypatch.setattr(lc, 'call_deepseek', lambda *args, **kwargs: response)
+    out = lc.render_structured_reading({'caiming': {}, 'guanming': {}}, validate='off')
+    assert 'model=ft:private-model' in out and 'cost≈' in out
 
 
 def test_basis_count_length_and_depth_are_bounded():
@@ -276,142 +268,20 @@ def test_llm_backend_failure_is_logged_without_prompt(monkeypatch, caplog):
     assert out.startswith('[LLM 不可用') and 'HTTP 402' in caplog.text
 
 
-def test_feishu_http_400_json_reaches_existing_error_handling(monkeypatch):
-    error = urllib.error.HTTPError('https://open.feishu.cn/test', 400, 'Bad Request', {},
-                                   io.BytesIO(b'{"code":230099,"msg":"bad card"}'))
-    monkeypatch.setattr(urllib.request, 'urlopen', lambda *a, **kw: (_ for _ in ()).throw(error))
-    client = FeishuClient(app_id='cli_x', app_secret='sec_y')
-    assert client._urllib_post('https://open.feishu.cn/test', {})['code'] == 230099
 
 
-def test_feishu_http_400_refreshes_token(monkeypatch):
-    tokens = []
-
-    def transport(req, timeout=None):
-        if '/tenant_access_token/' in req.full_url:
-            token = 'tok2' if tokens else 'tok1'
-            tokens.append(token)
-            return _Response({'code': 0, 'tenant_access_token': token, 'expire': 7200})
-        if req.get_header('Authorization') == 'Bearer tok1':
-            raise urllib.error.HTTPError(req.full_url, 400, 'Bad Request', {},
-                                         io.BytesIO(b'{"code":99991663,"msg":"expired"}'))
-        return _Response({'code': 0, 'data': {}})
-
-    monkeypatch.setattr(urllib.request, 'urlopen', transport)
-    client = FeishuClient(app_id='cli_x', app_secret='sec_y')
-    client.reply('om_x', 'text', 'ok')
-    assert tokens == ['tok1', 'tok2']
 
 
-def test_main_rejects_missing_and_placeholder_credentials(monkeypatch):
-    monkeypatch.setattr(bot, '_get_client', lambda: object())
-    monkeypatch.setattr(bot, 'ThreadingHTTPServer', lambda *args: (_ for _ in ()).throw(
-        AssertionError('无效配置不应启动服务')))
-    monkeypatch.setenv('FEISHU_APP_ID', 'cli-reliability-123456')
-    monkeypatch.setenv('FEISHU_APP_SECRET', 'secret-reliability-123456')
-    monkeypatch.setenv('FEISHU_VERIFICATION_TOKEN', 'xxx')
-    with pytest.raises(RuntimeError, match='FEISHU_VERIFICATION_TOKEN'):
-        bot.main()
-    monkeypatch.setenv('FEISHU_VERIFICATION_TOKEN', 'token-reliability-123456')
-    monkeypatch.delenv('FEISHU_APP_SECRET')
-    with pytest.raises(RuntimeError, match='FEISHU_APP_SECRET'):
-        bot.main()
 
 
-def test_encrypt_is_400_and_log_rate_limited(caplog):
-    server = bot.ThreadingHTTPServer(('127.0.0.1', 0), bot._Handler)
-    thread = threading.Thread(target=server.serve_forever, daemon=True)
-    thread.start()
-    try:
-        with caplog.at_level(logging.WARNING, logger='mangpai.feishu.bot'):
-            statuses = [_post(server, {'encrypt': 'x'}), _post(server, {'encrypt': 'x'})]
-        assert statuses == [400, 400]
-        assert sum('Encrypt Key' in r.message for r in caplog.records) == 1
-    finally:
-        server.shutdown()
-        server.server_close()
-        thread.join(timeout=2)
 
 
-def test_auth_failure_logs_rate_limited_without_token(caplog):
-    server = bot.ThreadingHTTPServer(('127.0.0.1', 0), bot._Handler)
-    thread = threading.Thread(target=server.serve_forever, daemon=True)
-    thread.start()
-    try:
-        with caplog.at_level(logging.WARNING, logger='mangpai.feishu.bot'):
-            assert _post(server, _event()) == 401
-            assert _post(server, _event()) == 401
-        messages = [r.message for r in caplog.records if '鉴权失败' in r.message]
-        assert len(messages) == 1 and 'wrong' not in messages[0]
-    finally:
-        server.shutdown()
-        server.server_close()
-        thread.join(timeout=2)
 
 
-def test_stopping_task_does_not_call_route(monkeypatch):
-    bot._stopping.set()
-    calls = []
-    replies = []
-
-    class Client:
-        def reply(self, mid, kind, text):
-            replies.append(text)
-
-    monkeypatch.setattr(bot, 'route', lambda *a, **kw: calls.append(1) or 'should not run')
-    assert bot._sem.acquire(False)
-    bot._respond_managed(Client(), 'om_stop', '/help')
-    assert calls == [] and replies == ['服务正在重启，请稍后重发']
 
 
-def test_main_registers_signals_and_drains_jobs(monkeypatch):
-    for name in ('FEISHU_APP_ID', 'FEISHU_APP_SECRET', 'FEISHU_VERIFICATION_TOKEN'):
-        monkeypatch.setenv(name, name.lower() + '-reliability-123456')
-    monkeypatch.setattr(bot, '_get_client', lambda: object())
-    signals = []
-    drained = []
-    monkeypatch.setattr(signal, 'signal', lambda sig, handler: signals.append(sig))
-
-    class Server:
-        def __init__(self, *args):
-            pass
-
-        def serve_forever(self):
-            return
-
-        def server_close(self):
-            return
-
-    monkeypatch.setattr(bot, 'ThreadingHTTPServer', Server)
-    monkeypatch.setattr(bot, '_drain_jobs', lambda: drained.append(1), raising=False)
-    bot.main()
-    assert signal.SIGTERM in signals and signal.SIGINT in signals and drained == [1]
 
 
-def test_client_init_failure_allows_redelivery(monkeypatch):
-    from mangpai.feishu.client import FeishuError
-    attempts = []
-
-    class Client:
-        def __init__(self):
-            self.replies = []
-
-        def reply(self, mid, kind, text):
-            self.replies.append(mid)
-
-    client = Client()
-
-    def get_client():
-        attempts.append(1)
-        if len(attempts) == 1:
-            raise FeishuError('missing config')
-        return client
-
-    monkeypatch.setattr(bot, '_get_client', get_client)
-    with pytest.raises(FeishuError):
-        bot.handle_event(_event('want'), background=False)
-    bot.handle_event(_event('want'), background=False)
-    assert client.replies == ['om_reliability']
 
 
 def test_retry_after_header_controls_delay(monkeypatch):
@@ -441,39 +311,3 @@ def test_total_budget_stops_before_another_retry(monkeypatch):
     with pytest.raises(lb.LLMBackendError, match='总超时'):
         lb.call_deepseek('S', 'U', timeout=1, retries=1)
     assert len(calls) == 1
-
-
-def test_drain_cancels_queued_job_and_asks_redelivery(monkeypatch):
-    replies = []
-
-    class Future:
-        def __init__(self):
-            self._cancelled = False
-
-        def done(self):
-            return self._cancelled
-
-        def cancelled(self):
-            return self._cancelled
-
-        def cancel(self):
-            self._cancelled = True
-
-    class Client:
-        def reply(self, mid, kind, text):
-            replies.append((mid, text))
-
-    future = Future()
-
-    class Executor:
-        def shutdown(self, wait=False, cancel_futures=False):
-            assert cancel_futures
-            future.cancel()
-
-    monkeypatch.setattr(bot, '_executor', Executor())
-    monkeypatch.setattr(bot, 'wait', lambda futures, timeout: (set(), set(futures)))
-    assert bot._sem.acquire(False)
-    bot._jobs['om_queued'] = (Client(), future)
-    bot._drain_jobs()
-    assert replies == [('om_queued', '服务正在重启，请稍后重发')]
-    assert 'om_queued' not in bot._jobs

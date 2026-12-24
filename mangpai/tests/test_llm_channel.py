@@ -853,7 +853,7 @@ def test_demo_cases_path_cwd_independent(tmp_path):
 
 def test_nonjson_degrade_no_raw_echo(monkeypatch, caplog):
     """红1：非 JSON 降级不回显原文（未校验原文直达用户=死亡红线全旁路），
-    原文不写日志；返回前缀契约不变（feishu service 靠它兜底降级）。"""
+    原文不写日志；返回前缀契约不变（通用调用方靠它识别降级）。"""
     import logging
     from mangpai.subjective.llm_channel import render_structured_reading
     raw = '你六十八岁寿终——这段非 JSON 原文修复前会原样回显'

@@ -13,8 +13,7 @@ selectors 残留 engine 不再产出的键 → 死键；payload 键无消费方 
 2. selectors → engine 存在性（防死键）：selectors 登记的每个键，engine 在
    全量供给（注入 dayun）下实际产出；selectors 无重复登记。
 3. payload → 消费方（防死键，H4 的 zinv 问题推广）：payload 每个键至少在
-   一个消费源（narrative / feishu formatter / llm_prompt / llm_channel /
-   生产消费源）被静态引用，否则须显式备案为 LLM_FEATURE_ONLY_KEYS
+   一个消费源（narrative / llm_prompt / llm_channel / 生产消费源）被静态引用，否则须显式备案为 LLM_FEATURE_ONLY_KEYS
    （特征 JSON 直喂）或 RESERVED_KEYS（预留，供未来扩展）。
 
 实测基线（2026-09-18，hfix4c 快照口径）：engine 48 / selectors 41 / payload 41。
@@ -83,7 +82,6 @@ RESERVED_KEYS = {
 # 断言 3 消费源：payload 键的静态读者（源码内出现键名即计）。
 _CONSUMER_SOURCE_PATHS = (
     'mangpai/subjective/narrative.py',
-    'mangpai/feishu/formatter.py',
     'mangpai/subjective/llm_prompt.py',
     'mangpai/subjective/llm_channel.py',
 )

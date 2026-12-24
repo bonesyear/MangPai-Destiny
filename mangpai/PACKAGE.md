@@ -12,8 +12,7 @@ mangpai/
 │   ├── schools.py         # 盲派 selectors（42 项）
 │   ├── prompts/           # 当前理论及输出约束
 │   └── llm_*.py           # 可选的结构化叙事通道
-├── feishu/                # 可选的飞书 formatter 与接入层
-└── tests/                 # 单元、契约、回测及 heldout 验证
+├── tests/                 # 单元、契约、回测及 heldout 验证
 
 foundation/                # 2 个跨流派基础模块
 ```
@@ -34,7 +33,7 @@ features = build_payload(result)
 
 - `build_payload` 按 selectors 投影引擎结果，保留嵌套的功量 `evidence/annotations`，不另建关系或层级字段。
 - `gongliang.level` 是整数定性层级，`raw_level/boundary` 区分半层与无功；没有独立证据时，不由 level 推具体金额或官级。
-- `llm_prompt`、`llm_channel`、narrative 与飞书 formatter 消费同一份引擎结果。真实 LLM 和飞书均为可选外部接入，不影响本地确定性计算。
+- `llm_prompt`、`llm_channel` 与 narrative 消费同一份引擎结果。真实 LLM 为可选外部接入，不影响本地确定性计算。
 
 ## 验证
 

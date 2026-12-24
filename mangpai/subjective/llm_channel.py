@@ -585,8 +585,8 @@ def validate_reading(data: Any, features: dict, engine_result: dict) -> dict:
             'remapped': remapped}
 
 
-def _larkmd_sanitize(text: str) -> str:
-    """禁用 LLM 文本中的卡片链接、at/font 标签及三类排版符。"""
+def _sanitize_display_text(text: str) -> str:
+    """通用显示文本净化：括号转全角，并替换行首列表／引用符与分隔线。"""
     out = []
     for ln in str(text).split('\n'):
         s = ln.lstrip()
@@ -609,14 +609,14 @@ def format_reading(reading: dict, validation: dict, backend: dict,
             node = {}
         confidence = node.get('confidence') if node.get('confidence') in _CONFIDENCE else '?'
         lines.append(f"【{dim}】({confidence}) "
-                     f"{_larkmd_sanitize(node.get('conclusion', ''))}")
+                     f"{_sanitize_display_text(node.get('conclusion', ''))}")
         if node.get('basis') and dim not in bad_l1:
-            lines.append(f"  依据: {_larkmd_sanitize(', '.join(str(b) for b in node['basis']))}")
+            lines.append(f"  依据: {_sanitize_display_text(', '.join(str(b) for b in node['basis']))}")
     if validation and not validation['ok']:
         lines.append('')
         lines.append('【引擎校验】以下要点未通过三层校验（请人工复核，勿直采信）：')
         for x in validation['violations']:
-            lines.append(f"  · [{x['layer']}] {_larkmd_sanitize(x['detail'])}")
+            lines.append(f"  · [{x['layer']}] {_sanitize_display_text(x['detail'])}")
     if backend and show_telemetry:
         u = backend.get('usage') or {}
         # S1：定价表仅 DeepSeek 有效，其他 provider cost_cny=None → 显式「未计价」
@@ -724,7 +724,7 @@ def _demo_cases_path() -> Path:
 def demo(case_id: str = 'b67-李嘉诚', question: str = ''):
     """单命示例：trainset 案例 → 引擎特征 → LLM 叙述 → 三层校验 → 展示。"""
     # CLI 入口专用局部导入（H-fix-4c 保留）：demo/main 仅命令行调试调用，
-    # 延迟加载 engine 避免库调用方（feishu service 等）重复承担编排层导入。
+    # 延迟加载 engine 避免库调用方重复承担编排层导入。
     import yaml
     from mangpai.engine import MangpaiEngine
     with open(_demo_cases_path(), encoding='utf-8') as f:

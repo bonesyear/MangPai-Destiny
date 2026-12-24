@@ -42,6 +42,8 @@ def find_dead_links(root=ROOT):
     dead = []
     for name in listed.stdout.splitlines():
         source = root / name
+        if not source.is_file():
+            continue
         text = source.read_text(encoding='utf-8')
         if '<!-- doc-links:ignore -->' in text.splitlines()[:6]:
             continue

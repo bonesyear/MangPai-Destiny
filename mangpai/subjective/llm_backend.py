@@ -8,7 +8,7 @@
   vLLM、其他厂商）
 - MANGPAI_LLM_API_KEY → DEEPSEEK_API_KEY（仅官方默认端点）→ env 文件
   （MANGPAI_LLM_ENV_FILE 指定；缺省只读项目根 .env，不读 ~/.env）
-- MANGPAI_USE_LLM → 缺省 0；1/true/on/yes 才允许外发，兼容 FEISHU_USE_LLM
+- MANGPAI_USE_LLM → 缺省 0；1/true/on/yes 才允许外发
 - MANGPAI_LLM_MODEL → DEEPSEEK_MODEL → deepseek-flash（V4.1 正式 ID；旧名 deepseek-v4-flash）
 - MANGPAI_LLM_THINKING=0 → 请求体剔除 thinking 与 reasoning_effort 两字段
   （DeepSeek V4 思考模式/OpenAI o 系参数，严格 OpenAI 兼容服务可能 400；
@@ -117,7 +117,7 @@ def _env_value(name: str, default=None):
 
 
 def llm_enabled() -> bool:
-    value = _env_value('MANGPAI_USE_LLM') or _env_value('FEISHU_USE_LLM') or '0'
+    value = _env_value('MANGPAI_USE_LLM') or '0'
     return value.lower() in ('1', 'true', 'on', 'yes')
 
 
