@@ -6,6 +6,21 @@
 >
 > 📖 **第一次接触这个系统？** 先看 [八字系统白话导览](docs/guide)——一张总览图、十张明细图、六步交互演示和术语白话词典，不需要先懂命理术语。
 
+## English overview
+
+MangPai-Destiny is an explainable, rule-based engine for **Bazi**, also called the **Four Pillars of Destiny**. Bazi is a traditional Chinese system that represents a birth year, month, day and hour as four pairs of Heavenly Stems and Earthly Branches. The project is inspired by Duan Jianye’s Mangpai (Blind School) tradition and is intended for cultural research, education and software experimentation—not for making scientific predictions about a person’s life.
+
+The engine focuses on **Gongzuo**, literally the “work” or actions within a chart: which elements act on others, how they interact, and how much effective work they perform. Important concepts include:
+
+- **Four Pillars and Ten Gods** — the chart’s basic structure and relationship categories;
+- **Host and guest positions** — distinguishing self-related and external positions rather than treating every element as equivalent;
+- **Tomb/storage and Xiangfa** — examining storage, activation and symbolic relationships rather than reading isolated signs literally;
+- **Strength and useful gods** — assessing strength, useful and unfavorable elements alongside the work performed, rather than relying on a single rule.
+
+Processing is deterministic and local: birth data → pillars and calendar calculations → relations and work detection → domain-specific analyses → structured results. An optional LLM can turn those results into natural-language narration, but it is disabled by default and does not alter the engine’s calculations. Evidence tracking and regression tests document how rules behave, while known limits remain visible in the evaluation history.
+
+The [interactive visual guide](docs/guide) currently provides a Chinese-language introduction to the main workflow and terminology.
+
 ## 什么是盲派 (MangPai / Blind-Pai)
 
 盲派是段建业、郝金阳一脉的八字命理流派。它并非只看日主旺衰和用神喜忌，而是更强调**八字在做什么**——谁在做功、怎么做功、做了多少。核心方法论：宾主体用、做功类型、墓库、象法；本系统同时保留扶抑、强弱从格和用忌判断。
