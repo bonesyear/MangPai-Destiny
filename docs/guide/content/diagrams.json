@@ -1,0 +1,123 @@
+[
+  {
+    "id": "overview",
+    "group": "orient",
+    "groupLabel": "先建立整体认识",
+    "title": "系统总览：从个人信息到结果展示",
+    "description": "先看一条数据如何穿过排盘、客观计算、主观判断、编排和外部生成。",
+    "href": "./diagrams/bazi-system-workflow.html",
+    "level": "先看这张",
+    "category": "overview",
+    "keywords": ["总览", "流程", "个人信息", "客观层", "主观层", "LLM"]
+  },
+  {
+    "id": "base",
+    "group": "foundation",
+    "groupLabel": "理解系统使用的基础材料",
+    "title": "基础字段与核心 5 边界",
+    "description": "藏干、长生、纳音、宾主、体用分别写在哪里；禄神、墓库、空亡为何不等同于神煞。",
+    "href": "./diagrams/bazi-base-fields.html",
+    "level": "基础",
+    "category": "foundation",
+    "keywords": ["藏干", "长生", "纳音", "宾主", "体用", "禄神", "墓库", "空亡"]
+  },
+  {
+    "id": "shensha",
+    "group": "foundation",
+    "groupLabel": "理解系统使用的基础材料",
+    "title": "神煞输入输出明细",
+    "description": "驿马、羊刃、天乙贵人等怎样查表、怎样落柱，以及哪些模块会读取它们。",
+    "href": "./diagrams/bazi-shensha-lineage.html",
+    "level": "基础",
+    "category": "foundation",
+    "keywords": ["神煞", "驿马", "羊刃", "天乙贵人", "文昌", "桃花", "马星"]
+  },
+  {
+    "id": "work",
+    "group": "reasoning",
+    "groupLabel": "看判断怎样形成",
+    "title": "做功・贼捕・功量明细",
+    "description": "从原始关系检测到主做功确认，再到贼捕信号和 0—4 层功量评估。",
+    "href": "./diagrams/bazi-work-gongliang.html",
+    "level": "核心",
+    "category": "reasoning",
+    "keywords": ["做功", "贼神", "捕神", "包制", "冲链", "功量", "level", "gongliang"]
+  },
+  {
+    "id": "career",
+    "group": "domains",
+    "groupLabel": "进入具体人生主题",
+    "title": "财命・官命・职业字段明细",
+    "description": "财命双轨、官命否决链和职业七类评分分别怎样读取共享证据。",
+    "href": "./diagrams/bazi-career-lineage.html",
+    "level": "领域",
+    "category": "domains",
+    "keywords": ["财命", "官命", "职业", "财档", "否决", "七类评分"]
+  },
+  {
+    "id": "hunyin",
+    "group": "domains",
+    "groupLabel": "进入具体人生主题",
+    "title": "婚姻・学历字段明细",
+    "description": "婚姻原局与应期的 16 项输出，以及学历之神、层级和文理的 7 项输出。",
+    "href": "./diagrams/bazi-hunyin-xueli.html",
+    "level": "领域",
+    "category": "domains",
+    "keywords": ["婚姻", "学历", "多婚", "独身", "结婚应期", "文理"]
+  },
+  {
+    "id": "liuqin",
+    "group": "domains",
+    "groupLabel": "进入具体人生主题",
+    "title": "六亲・子女字段明细",
+    "description": "父母、子息、兄弟的 15 项六亲输出，以及得子、损子、借腹和过房的 5 项输出。",
+    "href": "./diagrams/bazi-liuqin-zinv.html",
+    "level": "领域",
+    "category": "domains",
+    "keywords": ["六亲", "父母", "兄弟", "子女", "得子", "借腹", "过房"]
+  },
+  {
+    "id": "mobility",
+    "group": "domains",
+    "groupLabel": "进入具体人生主题",
+    "title": "迁移・相貌字段明细",
+    "description": "迁移原局与停留窗、相貌六线 marker，以及它们各自的措辞上限。",
+    "href": "./diagrams/bazi-qianyi-xiangmao.html",
+    "level": "领域",
+    "category": "domains",
+    "keywords": ["迁移", "远行", "相貌", "眼象", "秀气", "marker"]
+  },
+  {
+    "id": "risk",
+    "group": "domains",
+    "groupLabel": "进入具体人生主题",
+    "title": "牢狱・灾祸・综合应期明细",
+    "description": "风险字段怎样聚合，灾祸为何有内部与 LLM 两种视图，应期怎样要求真实触发。",
+    "href": "./diagrams/bazi-risk-yingqi.html",
+    "level": "领域",
+    "category": "domains",
+    "keywords": ["牢狱", "灾祸", "应期", "大限", "大运", "流年", "安全视图"]
+  },
+  {
+    "id": "advanced",
+    "group": "advanced",
+    "groupLabel": "高级技法与最终输出",
+    "title": "象法九原则・宫门武职明细",
+    "description": "共、合、化、墓、制、带、借、换、局九种取象，以及宫门武职为何只留本地存档。",
+    "href": "./diagrams/bazi-xiangfa-gongmen.html",
+    "level": "进阶",
+    "category": "advanced",
+    "keywords": ["象法", "九原则", "共象", "换象", "局象", "宫门武职"]
+  },
+  {
+    "id": "generation",
+    "group": "advanced",
+    "groupLabel": "高级技法与最终输出",
+    "title": "十排歌・诀法・生成校验明细",
+    "description": "本地断语怎样裁剪进生成视图，外部模型输出怎样通过四层校验才展示。",
+    "href": "./diagrams/bazi-juefa-generation.html",
+    "level": "生成",
+    "category": "generation",
+    "keywords": ["十排歌", "诀法", "duanyu_a", "selectors", "LLM", "L0", "L1", "L2", "N1"]
+  }
+]

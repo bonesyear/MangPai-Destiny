@@ -1,0 +1,230 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="面向初学者的 MangPai 八字系统白话导览：从出生信息到四柱、做功、领域判断与可选外部生成。">
+  <title>MangPai 八字系统导览｜先看懂，再逐层深入</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='12' fill='%23ddedf0'/%3E%3Cpath d='M16 18h32M16 32h32M16 46h32' stroke='%23282828' stroke-width='5'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="./src/styles.css">
+  <script>
+    window.__guideErrors = [];
+    window.addEventListener("error", (event) => window.__guideErrors.push(`error:${event.message}`));
+    window.addEventListener("unhandledrejection", (event) => window.__guideErrors.push(`rejection:${String(event.reason)}`));
+    const guideConsoleError = console.error;
+    console.error = (...args) => {
+      window.__guideErrors.push(`console:${args.map(String).join(" ")}`);
+      guideConsoleError(...args);
+    };
+  </script>
+</head>
+<body>
+  <a class="skip-link" href="#main">跳到正文</a>
+
+  <header class="mobile-header">
+    <button class="icon-button" id="menuOpen" type="button" aria-label="打开阅读路径">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+    </button>
+    <a class="mobile-brand" href="#start">MangPai 导览</a>
+    <button class="text-button glossary-open" type="button">术语词典</button>
+  </header>
+
+  <div class="site-shell">
+    <aside class="rail" aria-label="阅读路径">
+      <div class="brand-block">
+        <span class="brand-latin">MANGPAI / SYSTEM GUIDE</span>
+        <a class="brand-title" href="#start">八字系统<br>白话导览</a>
+        <p>先看懂系统怎样工作，<br>再决定深入哪一张图。</p>
+      </div>
+
+      <div class="read-meter" aria-live="polite">
+        <div class="read-meter-line"><span>图库阅读进度</span><strong id="readCount">0 / 11</strong></div>
+        <progress id="readProgress" value="0" max="11" aria-label="图库阅读进度"></progress>
+      </div>
+
+      <nav class="rail-nav">
+        <a href="#start" data-nav="start"><span>START</span>从这里开始</a>
+        <a href="#walkthrough" data-nav="walkthrough"><span>WALKTHROUGH</span>跟着数据走一遍</a>
+        <a href="#library" data-nav="library"><span>DIAGRAM LIBRARY</span>逐层查看明细图</a>
+        <a href="#boundaries" data-nav="boundaries"><span>BOUNDARIES</span>理解系统边界</a>
+      </nav>
+
+      <div class="rail-actions">
+        <button class="underlined-button glossary-open" type="button">打开术语白话词典</button>
+        <button class="quiet-button" id="resetOpen" type="button">重置已读记录</button>
+      </div>
+    </aside>
+
+    <main id="main">
+      <section class="hero chapter" id="start" aria-labelledby="heroTitle">
+        <div class="chapter-index">
+          <span>00 / 开始</span>
+          <span>ORIENTATION</span>
+        </div>
+        <div class="chapter-content hero-content">
+          <p class="section-kicker">给第一次接触八字体系的读者</p>
+          <h1 id="heroTitle">这个系统，<br>究竟怎样工作？</h1>
+          <p class="hero-lead">它不是把出生信息交给一个模型，直接生成一段答案。实际过程更像一条有记录的加工流水线：先换算，再检测，再分领域判断，最后才决定是否让外部模型参与表达。</p>
+          <div class="hero-actions">
+            <a class="arrow-link" href="#walkthrough">跟着一条数据走一遍<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 19 19 5M8 5h11v11"/></svg></a>
+            <button class="underlined-button glossary-open" type="button">先查不懂的术语</button>
+          </div>
+
+          <ol class="system-strip" aria-label="系统六个阶段">
+            <li><span>01 / INPUT</span><strong>出生信息</strong><small>时间・性别・经度</small></li>
+            <li><span>02 / FACTS</span><strong>基础事实</strong><small>四柱・十神・神煞</small></li>
+            <li><span>03 / WORK</span><strong>做功判断</strong><small>关系・主功・功量</small></li>
+            <li><span>04 / DOMAINS</span><strong>领域分析</strong><small>财官职・婚姻等</small></li>
+            <li><span>05 / RESULT</span><strong>本地结果</strong><small>字段・摘要・证据</small></li>
+            <li><span>06 / LANGUAGE</span><strong>可选生成</strong><small>裁剪・校验・展示</small></li>
+          </ol>
+
+          <div class="orientation-note">
+            <strong>先记住一句话</strong>
+            <p>“客观计算层”是项目里的技术命名，指确定性查表和检测；“主观判断层”指按盲派规则解释结构。两者都不是对人生结果的科学保证。</p>
+          </div>
+        </div>
+      </section>
+
+      <section class="chapter walkthrough" id="walkthrough" aria-labelledby="walkthroughTitle">
+        <div class="chapter-index">
+          <span>01 / 演示</span>
+          <span>FOLLOW THE DATA</span>
+        </div>
+        <div class="chapter-content">
+          <div class="section-heading">
+            <div>
+              <p class="section-kicker">不需要先懂八字</p>
+              <h2 id="walkthroughTitle">跟着一条数据，走完全流程</h2>
+            </div>
+            <p>每一步都回答三件事：读进什么、产出什么、这一步到底负责什么。</p>
+          </div>
+
+          <div class="stepper" id="stepper" role="tablist" aria-label="六个系统阶段"></div>
+          <article class="step-panel" id="stepPanel" role="tabpanel" aria-live="polite"></article>
+          <div class="step-controls">
+            <button class="quiet-button" id="prevStep" type="button">上一步</button>
+            <span id="stepPosition" aria-live="polite"></span>
+            <button class="arrow-button" id="nextStep" type="button">下一步<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 19 19 5M8 5h11v11"/></svg></button>
+          </div>
+        </div>
+      </section>
+
+      <section class="chapter library" id="library" aria-labelledby="libraryTitle">
+        <div class="chapter-index">
+          <span>02 / 图库</span>
+          <span>DIAGRAM LIBRARY</span>
+        </div>
+        <div class="chapter-content">
+          <div class="section-heading library-heading">
+            <div>
+              <p class="section-kicker">一张总图＋十张字段明细</p>
+              <h2 id="libraryTitle">按自己的疑问，选择一张图</h2>
+            </div>
+            <p>不必按顺序读完。点击标题会在新标签页打开图，并记录已读状态。</p>
+          </div>
+
+          <div class="library-tools">
+            <label class="search-box" for="diagramSearch">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6"/><path d="m16 16 4 4"/></svg>
+              <span class="sr-only">搜索图库</span>
+              <input id="diagramSearch" type="search" placeholder="搜索驿马、婚姻、功量、LLM……" autocomplete="off">
+            </label>
+            <div class="filter-row" aria-label="按类型筛选">
+              <button type="button" data-filter="all" aria-pressed="true">全部</button>
+              <button type="button" data-filter="overview" aria-pressed="false">总览</button>
+              <button type="button" data-filter="foundation" aria-pressed="false">基础</button>
+              <button type="button" data-filter="reasoning" aria-pressed="false">判断</button>
+              <button type="button" data-filter="domains" aria-pressed="false">领域</button>
+              <button type="button" data-filter="advanced" aria-pressed="false">进阶</button>
+              <button type="button" data-filter="generation" aria-pressed="false">生成</button>
+            </div>
+          </div>
+
+          <div class="library-status" id="libraryStatus" role="status" aria-live="polite">正在载入图库……</div>
+          <div class="error-state" id="loadError" hidden>
+            <strong>内容暂时没有载入成功。</strong>
+            <p>请检查本地文件是否完整，然后重试。</p>
+            <button class="underlined-button" id="retryLoad" type="button">重新载入</button>
+          </div>
+          <div id="catalog" class="catalog"></div>
+          <div class="empty-state" id="emptyState" hidden>
+            <strong>没有找到匹配的图。</strong>
+            <p>换一个关键词，或清除筛选后再看。</p>
+            <button class="underlined-button" id="clearFilters" type="button">清除搜索与筛选</button>
+          </div>
+        </div>
+      </section>
+
+      <section class="chapter boundaries" id="boundaries" aria-labelledby="boundariesTitle">
+        <div class="chapter-index">
+          <span>03 / 边界</span>
+          <span>READ WITH CARE</span>
+        </div>
+        <div class="chapter-content">
+          <div class="section-heading">
+            <div>
+              <p class="section-kicker">理解系统，也包括理解它不能做什么</p>
+              <h2 id="boundariesTitle">阅读结果时，保留这三条边界</h2>
+            </div>
+          </div>
+          <div class="boundary-list">
+            <details open>
+              <summary>它是一套规则计算与解释系统，不是科学预测工具</summary>
+              <p>系统把盲派理论中的查表、关系检测和解释规则工程化。所谓“客观层”只描述实现方式，不代表相关命理判断已经得到科学验证。结果仅供文化研究与参考。</p>
+            </details>
+            <details>
+              <summary>本地引擎与外部语言模型分工不同</summary>
+              <p>本地模块产出字段、标记、档位和摘要。外部 LLM 默认关闭，只有显式启用才接收经过裁剪和过滤的特征，用来组织语言表达；它不能修改引擎的计算结果。</p>
+            </details>
+            <details>
+              <summary>风险、死亡、子女性别和具体数字有额外安全限制</summary>
+              <p>灾祸生成视图会移除死亡寿元内容和具体病名；对外不得推测胎儿或子女性别。外部生成还要回对依据路径、枚举范围、措辞红线和数字出处。</p>
+            </details>
+          </div>
+          <a class="arrow-link back-top" href="#start">回到开始<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 19 19 5M8 5h11v11"/></svg></a>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <dialog class="drawer" id="glossaryDialog" aria-labelledby="glossaryTitle">
+    <div class="drawer-header">
+      <div><span>PLAIN-LANGUAGE GLOSSARY</span><h2 id="glossaryTitle">术语白话词典</h2></div>
+      <button class="icon-button dialog-close" type="button" aria-label="关闭术语词典" data-close="glossaryDialog">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg>
+      </button>
+    </div>
+    <p class="drawer-intro">先按系统作用理解术语，不必背命理定义。</p>
+    <dl id="glossaryList" class="glossary-list"></dl>
+  </dialog>
+
+  <dialog class="drawer menu-drawer" id="menuDialog" aria-labelledby="menuTitle">
+    <div class="drawer-header">
+      <div><span>READING PATH</span><h2 id="menuTitle">阅读路径</h2></div>
+      <button class="icon-button dialog-close" type="button" aria-label="关闭阅读路径" data-close="menuDialog">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg>
+      </button>
+    </div>
+    <nav class="menu-nav" aria-label="移动端阅读路径">
+      <a href="#start">从这里开始</a>
+      <a href="#walkthrough">跟着数据走一遍</a>
+      <a href="#library">逐层查看明细图</a>
+      <a href="#boundaries">理解系统边界</a>
+    </nav>
+    <button class="underlined-button glossary-open" type="button">打开术语白话词典</button>
+  </dialog>
+
+  <dialog class="confirm-dialog" id="resetDialog" aria-labelledby="resetTitle">
+    <h2 id="resetTitle">重置已读记录？</h2>
+    <p>这只会清除当前浏览器里的图库阅读进度，不会删除或修改任何图件。</p>
+    <div class="confirm-actions">
+      <button class="quiet-button" type="button" data-close="resetDialog">取消</button>
+      <button class="arrow-button" id="resetConfirm" type="button">确认重置</button>
+    </div>
+  </dialog>
+
+  <noscript><p class="noscript">此导览需要 JavaScript 来载入白话演示与图库索引；各 HTML 图件本身仍可直接打开。</p></noscript>
+  <script type="module" src="./src/main.js"></script>
+</body>
+</html>
