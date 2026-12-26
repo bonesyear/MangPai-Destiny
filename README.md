@@ -3,10 +3,57 @@
 基于段建业/郝金阳盲派理论的八字命理推演引擎。59 模块四层架构，1934 验证用例通过，无 strict xfail。
 
 > 🔒 **隐私优先**：引擎本地运算，零外发、零落盘、不建用户档案；命理计算始终在你自己机器上完成。详见 [隐私说明](docs/privacy-policy.md)。
+>
+> 📖 **第一次接触这个系统？** 先看 [八字系统白话导览](docs/guide)——一张总览图、十张明细图、六步交互演示和术语白话词典，不需要先懂命理术语。
 
 ## 什么是盲派 (MangPai / Blind-Pai)
 
 盲派是段建业、郝金阳一脉的八字命理流派。与传统的子平格局派不同，盲派不看重日主旺衰和用神喜忌，而是聚焦于**八字在做什么**——谁在做功、怎么做功、做了多少。核心方法论：宾主体用、做功类型、墓库、象法。
+
+## 先看懂：它不是“大模型直接给答案”
+
+很多读者第一次接触这个仓库，会以为八字分析就是把出生时间发给一个大模型直接生成一段回答。实际过程更像一条**有记录的加工流水线**：先换算，再检测，再分领域判断，最后才决定是否让外部模型参与表达。
+
+```mermaid
+flowchart LR
+  A["① 出生信息<br/>时间・性别・经度"] --> B["② 基础事实<br/>四柱・十神・神煞"]
+  B --> C["③ 做功判断<br/>关系・主功・功量"]
+  C --> D["④ 领域分析<br/>财官职・婚姻等"]
+  D --> E["⑤ 本地结果<br/>字段・摘要・证据"]
+  E -.-> F["⑥ 可选外部 LLM（默认关闭）<br/>只参与语言表达，不改引擎结果"]
+```
+
+> 项目里说的“客观层”指确定性查表和检测，“主观层”指按盲派规则解释结构——两者都是对规则的工程化实现，**都不是对人生结果的科学保证**。
+
+### 在本地 30 秒打开交互导览
+
+导览位于 [`docs/guide/`](docs/guide)，纯静态、零外发（阅读进度只存在你自己浏览器的 `localStorage` 里）。在仓库根目录任选一种方式启动，然后浏览器打开 `http://localhost:7100`：
+
+```bash
+# 方式一：零第三方依赖（Python 标准库即可）
+python3 -m http.server 7100 --directory docs/guide
+
+# 方式二：Node 版自带服务器（支持追加 -- --port 自定义端口）
+npm --prefix docs/guide run dev
+```
+
+> 提示：在 GitHub 网页上直接点开导览 HTML 看到的是源代码；按上面命令在本地启动后，即可使用步骤切换、图库筛选、关键词搜索、术语抽屉和已读进度功能。
+
+### 带着你的疑问，挑一张明细图
+
+| 你可能想问 | 对应图件 |
+|------|------|
+| 一条出生信息怎么变成最终结果？ | [系统总览：从个人信息到结果展示](docs/guide/diagrams/bazi-system-workflow.html) |
+| 藏干、长生、宾主体用写在哪里？禄神墓库算神煞吗？ | [基础字段与核心 5 边界](docs/guide/diagrams/bazi-base-fields.html) |
+| 驿马、羊刃、天乙贵人怎么查表、落在哪里？ | [神煞输入输出明细](docs/guide/diagrams/bazi-shensha-lineage.html) |
+| 主做功怎么确认？贼捕和功量怎么算？ | [做功・贼捕・功量明细](docs/guide/diagrams/bazi-work-gongliang.html) |
+| 财命官命和职业评分读的是哪些证据？ | [财命・官命・职业字段明细](docs/guide/diagrams/bazi-career-lineage.html) |
+| 婚姻与学历各看哪些字段？ | [婚姻・学历字段明细](docs/guide/diagrams/bazi-hunyin-xueli.html) |
+| 父母、子息、兄弟的判断边界是什么？ | [六亲・子女字段明细](docs/guide/diagrams/bazi-liuqin-zinv.html) |
+| 迁移和相貌的输出措辞受什么限制？ | [迁移・相貌字段明细](docs/guide/diagrams/bazi-qianyi-xiangmao.html) |
+| 灾祸为什么分“内部视图”和“LLM 视图”？ | [牢狱・灾祸・综合应期明细](docs/guide/diagrams/bazi-risk-yingqi.html) |
+| 象法九原则怎么用？宫门武职为何只留本地？ | [象法九原则・宫门武职明细](docs/guide/diagrams/bazi-xiangfa-gongmen.html) |
+| 哪些内容会给外部模型？输出怎么校验？ | [十排歌・诀法・生成校验明细](docs/guide/diagrams/bazi-juefa-generation.html) |
 
 ## 架构
 
